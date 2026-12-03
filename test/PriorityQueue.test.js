@@ -34,7 +34,7 @@ export function runPriorityQueueTests() {
         assertEquals(q.dequeue(), "A");
     });
 
-    test("items leave the priorityqueue in the same order they were added (FIFO)", () => {
+    test("items leave the priorityqueue in priority order", () => {
         const q = new Priorityqueue(5);
         q.enqueue("A",1);
         q.enqueue("B",5); 
@@ -44,6 +44,16 @@ export function runPriorityQueueTests() {
         assertEquals(q.dequeue(), "C");
         assertEquals(q.dequeue(), "B");
         assertEquals(q.dequeue(), "D");
+    });
+
+    test("items with equal priorities leave in insertion order", () => {
+        const q = new Priorityqueue(3);
+        q.enqueue("first", 2);
+        q.enqueue("second", 2);
+        q.enqueue("higher", 1);
+        assertEquals(q.dequeue(), "higher");
+        assertEquals(q.dequeue(), "first");
+        assertEquals(q.dequeue(), "second");
     });
 
     test("a priorityqueue can be filled up to its maximum size without error", () => {
@@ -97,6 +107,14 @@ export function runPriorityQueueTests() {
         q.enqueue("only");
         assertThrows(() => q.enqueue("too many"));
         assertEquals(q.dequeue(), "only");
+        assertTrue(q.isEmpty());
+    });
+
+    test("dequeue on an empty priorityqueue throws without corrupting it", () => {
+        const q = new Priorityqueue(2);
+        assertThrows(() => q.dequeue());
+        q.enqueue("item", 1);
+        assertEquals(q.dequeue(), "item");
         assertTrue(q.isEmpty());
     });
 }
